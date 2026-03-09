@@ -1,0 +1,112 @@
+# Nephro-Detect Configuration
+# Sistem Deteksi Dini Batu Ginjal Berbasis μPADs
+
+# Server Configuration
+server:
+  port: ":8080"
+  read_timeout: "15s"
+  write_timeout: "15s"
+  idle_timeout: "60s"
+  environment: "development"  # development, staging, production
+
+# Database Configuration
+database:
+  host: "localhost"
+  port: 5432
+  name: "nephro_detect"
+  user: "nephro"
+  password: "${DB_PASSWORD}"
+  ssl_mode: "disable"  # require for production
+  max_open_conns: 25
+  max_idle_conns: 5
+  conn_max_lifetime: "5m"
+
+# Security Configuration
+security:
+  # AES-256 encryption key (must be 32 bytes)
+  encryption_key: "${ENCRYPTION_KEY}"
+  
+  # JWT Configuration
+  jwt:
+    private_key_path: "${JWT_PRIVATE_KEY_PATH}"
+    public_key_path: "${JWT_PUBLIC_KEY_PATH}"
+    key_id: "nephro-key-1"
+    access_token_expiry: "15m"
+    refresh_token_expiry: "168h"  # 7 days
+    issuer: "nephro-detect"
+    audience: "medical-staff"
+
+# Image Processing Configuration
+image_processing:
+  homomorphic_filter:
+    alpha: 0.5      # Low-frequency gain
+    beta: 1.5       # High-frequency gain
+    cutoff: 50.0    # Cutoff frequency
+    order: 2.0      # Filter order
+  
+  color_correction:
+    reference_white:
+      r: 245
+      g: 245
+      b: 250
+    tolerance: 30
+    gamma: 2.2
+
+# Clinical Configuration
+clinical:
+  calcium:
+    reference_range:
+      low: 8.5   # mg/dL
+      high: 10.2 # mg/dL
+    critical_range:
+      low: 6.0   # mg/dL
+      high: 14.0 # mg/dL
+    unit: "mg/dL"
+  
+  quality_control:
+    # Westgard rules thresholds
+    warning_sd: 2
+    reject_sd: 3
+    cv_threshold: 5.0  # percent
+
+# Calibration Configuration
+calibration:
+  # Polynomial regression coefficients (default, override with DB)
+  coefficients:
+    a: 0.05
+    b: 1.2
+    c: 0.5
+  
+  # Quality thresholds
+  min_r_squared: 0.99
+  max_std_error: 0.5
+  
+  # Validity period (days)
+  validity_days: 30
+
+# Logging Configuration
+logging:
+  level: "info"  # debug, info, warn, error
+  format: "json"  # json, text
+  output: "stdout"  # stdout, file
+  file_path: "/var/log/nephro-detect/app.log"
+
+# Audit Configuration
+audit:
+  enabled: true
+  log_all_queries: true
+  retention_days: 2555  # 7 years for medical records
+
+# Rate Limiting
+rate_limit:
+  enabled: true
+  requests_per_minute: 100
+  burst: 20
+
+# Redis (for caching and session management)
+redis:
+  enabled: false
+  host: "localhost"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
